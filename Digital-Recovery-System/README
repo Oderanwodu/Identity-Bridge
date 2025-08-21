@@ -1,0 +1,228 @@
+# Digital Identity Guardian - Decentralized Recovery System
+A comprehensive smart contract system built on Stacks blockchain that enables users to establish secure, decentralized identity management with multi-guardian recovery mechanisms.
+
+##  Overview
+The Digital Identity Guardian provides a self-sovereign identity solution where users can register their digital identities, designate trusted guardians, and recover access through cryptographic consensus when needed. This eliminates single points of failure and provides robust protection against identity theft or loss of access.
+
+##  Key Features
+### Core Functionality
+- **Self-Sovereign Identity Registration**: Complete control over your digital identity
+- **Multi-Guardian Network**: Designate trusted individuals as recovery guardians
+- **Cryptographic Consensus Recovery**: Secure multi-signature recovery process
+- **Time-Locked Security**: Built-in time delays prevent malicious attacks
+- **Identity Metadata Management**: Store and manage identity profile information
+- **Administrative Controls**: System-wide configuration and maintenance capabilities
+
+### Security Features
+- **Input Validation**: All user inputs are validated before storage
+- **Duplicate Prevention**: Prevents duplicate guardians and approvals
+- **Threshold Requirements**: Configurable approval thresholds for recovery
+- **Time Window Expiration**: Recovery requests expire after configured time
+- **Maintenance Mode**: System-wide emergency controls
+
+##  Prerequisites
+- [Clarinet CLI](https://docs.hiro.so/stacks/clarinet) installed
+- Basic understanding of Clarity smart contracts
+- Stacks wallet for testing and deployment
+
+##  Installation & Setup
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd digital-identity-guardian
+   ```
+
+2. **Initialize Clarinet project** (if not already done)
+   ```bash
+   clarinet new digital-identity-guardian
+   cd digital-identity-guardian
+   ```
+3. **Add the contract**
+   Place the contract file in `contracts/digital-identity-guardian.clar`
+4. **Check contract syntax**
+   ```bash
+   clarinet check
+   ```
+5. **Run tests**
+   ```bash
+   clarinet test
+   ```
+
+##  Usage Guide
+### Identity Registration
+Register a new identity with guardian network:
+
+```clarity
+(contract-call? .digital-identity-guardian register-new-identity
+  (list 'SP1... 'SP2... 'SP3...) ;; guardian addresses
+  u2                             ;; approval threshold
+  (some 'SP4...)                 ;; optional backup address
+)
+```
+### Guardian Management
+Update your guardian configuration:
+
+```clarity
+(contract-call? .digital-identity-guardian modify-guardian-configuration
+  (list 'SP1... 'SP2... 'SP5...) ;; new guardian list
+  u3                             ;; new threshold
+)
+```
+### Profile Management
+Set identity profile metadata:
+
+```clarity
+(contract-call? .digital-identity-guardian set-identity-profile-metadata
+  "John Doe"                     ;; display name
+  0x1234...                      ;; encrypted email hash
+  "Additional metadata here"      ;; supplementary data
+)
+```
+### Recovery Process
+#### 1. Initiate Recovery (Guardian)
+```clarity
+(contract-call? .digital-identity-guardian begin-identity-recovery
+  'SP1...                        ;; compromised identity owner
+  'SP2...                        ;; proposed new owner
+)
+```
+#### 2. Approve Recovery (Other Guardians)
+```clarity
+(contract-call? .digital-identity-guardian submit-recovery-approval
+  'SP1...                        ;; identity being recovered
+)
+```
+#### 3. Finalize Recovery (Anyone)
+```clarity
+(contract-call? .digital-identity-guardian finalize-identity-transfer
+  'SP1...                        ;; identity being recovered
+)
+```
+##  Contract Functions
+### Read-Only Functions
+
+| Function | Description |
+|----------|-------------|
+| `get-identity-details` | Retrieve complete identity information |
+| `get-recovery-process-status` | Get active recovery request details |
+| `get-guardian-approval-status` | Check specific guardian approval |
+| `get-identity-profile-information` | Retrieve identity profile metadata |
+| `is-identity-registered` | Verify identity registration status |
+| `is-authorized-guardian` | Validate guardian authorization |
+| `get-current-approval-count` | Count current recovery approvals |
+| `has-recovery-window-expired` | Check recovery time window status |
+| `get-system-configuration` | Get current system settings |
+
+### Public Functions
+#### Identity Management
+- `register-new-identity` - Register new identity with guardians
+- `modify-guardian-configuration` - Update guardian network
+- `set-identity-profile-metadata` - Configure profile information
+- `deactivate-identity-registration` - Deactivate identity
+
+#### Recovery Process
+- `begin-identity-recovery` - Initiate recovery process
+- `submit-recovery-approval` - Submit guardian approval
+- `finalize-identity-transfer` - Complete identity transfer
+- `cancel-recovery-process` - Cancel active recovery
+
+#### Administrative
+- `update-system-configuration` - Update system parameters
+- `toggle-system-maintenance` - Enable/disable maintenance mode
+
+##  Configuration Parameters
+### Default Settings
+- **Recovery Window**: 1440 blocks (~24 hours)
+- **Maximum Guardians**: 10
+- **Minimum Threshold**: 2
+- **Display Name Limit**: 50 characters
+- **Metadata Limit**: 200 characters
+- **Email Hash Size**: 32 bytes
+
+### Configurable Parameters
+- Recovery window duration
+- Maximum allowed guardians
+- Minimum approval threshold
+- System maintenance mode
+
+##  Security Considerations
+### Input Validation
+- All user inputs are validated before storage
+- Backup addresses cannot be the same as identity owner
+- Display names must be non-empty and within limits
+- Email hashes must be exactly 32 bytes
+- Metadata must be within length limits
+
+### Recovery Security
+- Time-locked recovery prevents immediate attacks
+- Multiple guardian approvals required
+- Recovery windows expire to prevent stale requests
+- Duplicate approvals are prevented
+
+### Access Control
+- Only authorized guardians can initiate/approve recovery
+- Only contract deployer can modify system configuration
+- Identity owners can cancel their own recovery processes
+
+##  Testing
+Create comprehensive tests covering:
+
+1. **Identity Registration Tests**
+   - Valid registration scenarios
+   - Invalid input handling
+   - Guardian validation
+
+2. **Recovery Process Tests**
+   - Complete recovery workflow
+   - Insufficient approvals
+   - Expired recovery windows
+   - Unauthorized access attempts
+
+3. **Security Tests**
+   - Input validation
+   - Access control
+   - Edge cases and error conditions
+
+Example test structure:
+```typescript
+// tests/digital-identity-guardian.test.ts
+describe("Digital Identity Guardian", () => {
+  it("should register new identity successfully", () => {
+    // Test implementation
+  });
+  
+  it("should prevent duplicate guardian registration", () => {
+    // Test implementation
+  });
+  
+  it("should execute complete recovery process", () => {
+    // Test implementation
+  });
+});
+```
+##  Deployment
+### Testnet Deployment
+```bash
+clarinet deploy --testnet
+```
+### Mainnet Deployment
+```bash
+clarinet deploy --mainnet
+```
+## Error Codes
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | `ERR-UNAUTHORIZED-ACCESS` | Unauthorized access attempt |
+| 101 | `ERR-IDENTITY-NOT-REGISTERED` | Identity not found in system |
+| 102 | `ERR-IDENTITY-ALREADY-REGISTERED` | Identity already exists |
+| 103 | `ERR-INVALID-GUARDIAN-ADDRESS` | Invalid guardian address |
+| 104 | `ERR-INSUFFICIENT-GUARDIAN-COUNT` | Not enough guardians |
+| 105 | `ERR-RECOVERY-REQUEST-NOT-FOUND` | Recovery request not found |
+| 106 | `ERR-RECOVERY-ALREADY-IN-PROGRESS` | Recovery already active |
+| 107 | `ERR-GUARDIAN-APPROVAL-DUPLICATE` | Duplicate approval attempt |
+| 108 | `ERR-RECOVERY-WINDOW-EXPIRED` | Recovery time window expired |
+| 109 | `ERR-INSUFFICIENT-RECOVERY-APPROVALS` | Not enough approvals |
+| 110 | `ERR-INVALID-THRESHOLD-CONFIGURATION` | Invalid threshold setting |
+| 111 | `ERR-MAXIMUM-GUARDIANS-EXCEEDED` | Too many guardians |
+| 112 | `ERR-GUARDIAN-NOT-AUTHORIZED` | Guardian not authorized |
+| 113 | `ERR-INVALID-INPUT-DATA` | Invalid input data |
